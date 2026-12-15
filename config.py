@@ -15,10 +15,14 @@ class Settings(BaseSettings):
     )
 
     gigachat_api_key: SecretStr = SecretStr("")
-    gigachat_default_model: str = "GigaChat"
+    gigachat_default_model: str = "GigaChat-4-37B-A4B"
     gigachat_ca_bundle: str = ""
     # Явный флаг локальной отладки. Только он может выключить проверку TLS.
     gigachat_tls_insecure: bool = False
+    # Каталог синтетики, отказов и расчётов. Открытый seed туда не записывается.
+    app_data_dir: str = "data/runtime"
+    gigachat_max_concurrency: int = 2
+    gigachat_min_interval_seconds: float = 0.0
 
     def api_key(self) -> str:
         return self.gigachat_api_key.get_secret_value().strip()

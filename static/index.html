@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>67 TEAM — анализ обращений</title>
+  <link rel="icon" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="glow glow-green"></div>
+  <div class="glow glow-blue"></div>
+  <header class="top">
+    <a class="brand" href="#analyze">
+      <img src="/static/logo.png" alt="Логотип {67} 67 TEAM">
+      <span>
+        <strong>67 TEAM</strong>
+        <small>Небанковские тексты</small>
+      </span>
+    </a>
+    <nav>
+      <a href="#analyze">Анализ</a>
+      <a href="#contrast">Контраст</a>
+      <a href="#batch">Пакет</a>
+      <a href="#generator">Генератор</a>
+      <a href="#corpus">Корпус</a>
+      <a href="#report">Отчёт</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="analyze">
+      <p class="eyebrow">Семантический разбор жалоб</p>
+      <h1>Тема, тон и критичность <span class="gradient">по отдельности</span></h1>
+      <p class="lead">
+        Критичность считается по ущербу и срокам, интенсивность — по силе эмоций.
+        Реальные банковские обращения и персональные данные в корпус не принимаются.
+      </p>
+      <div class="switch" id="method-switch" role="radiogroup" aria-label="Метод анализа">
+        <button type="button" data-method="rules" aria-pressed="true">Правила</button>
+        <button type="button" data-method="baseline">TF-IDF + SVM</button>
+        <button type="button" data-method="gigachat">GigaChat</button>
+      </div>
+      <p class="hint" id="method-hint"></p>
+      <label for="complaint">Текст обращения</label>
+      <textarea id="complaint" rows="6" placeholder="Вставьте текст жалобы или отзыва. Без телефона, почты и номеров документов."></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="analyze-btn">Разобрать</button>
+        <button type="button" class="ghost" id="fill-calm">Спокойная жалоба</button>
+        <button type="button" class="ghost" id="fill-emotion">Эмоции без фактов</button>
+      </div>
+      <p class="status" id="analyze-status" role="status"></p>
+      <div id="analyze-result"></div>
+    </section>
+
+    <section id="contrast">
+      <h2>Два контрастных обращения</h2>
+      <p class="lead">Пара для приёмки: долгий ущерб без крика и резкий текст без фактов. Считается правилами рубрики.</p>
+      <button type="button" class="primary" id="contrast-btn">Показать оба разбора</button>
+      <div class="split" id="contrast-result"></div>
+    </section>
+
+    <section id="batch">
+      <h2>Пакетный разбор</h2>
+      <p class="lead">Один текст на строку или готовые 20 текстов из открытого контроля.</p>
+      <textarea id="batch-text" rows="6" placeholder="Каждая строка — отдельное обращение"></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="batch-btn">Разобрать список</button>
+        <button type="button" class="ghost" id="batch-sample">Контрольные 20</button>
+      </div>
+      <p class="status" id="batch-status" role="status"></p>
+      <div id="batch-result"></div>
+    </section>
+
+    <section id="generator">
+      <h2>Синтетический корпус</h2>
+      <p class="lead">24 комбинации меток, не меньше трёх текстов на комбинацию. Шаблон работает без ключа и сохраняет промпт, параметры и метку synthetic.</p>
+      <form id="gen-form" class="form-grid">
+        <label>Тема<select id="gen-topic"></select></label>
+        <label>Тональность<select id="gen-sentiment"></select></label>
+        <label>Критичность<select id="gen-criticality"></select></label>
+        <label>Сколько<input id="gen-count" type="number" min="1" max="3" value="3"></label>
+        <label>Способ
+          <select id="gen-method">
+            <option value="template">Шаблон</option>
+            <option value="gigachat">GigaChat</option>
+          </select>
+        </label>
+      </form>
+      <div class="row">
+        <button type="button" class="primary" id="gen-btn">Сгенерировать</button>
+        <button type="button" class="ghost" id="grid-btn">Собрать сетку 24×3</button>
+      </div>
+      <p class="status" id="gen-status" role="status"></p>
+      <div id="gen-result"></div>
+    </section>
+
+    <section id="corpus">
+      <h2>Паспорт корпуса</h2>
+      <div class="cards" id="passport"></div>
+      <p class="lead" id="passport-note"></p>
+      <details>
+        <summary>Импорт JSON</summary>
+        <p class="lead">Поля: text, source (open или synthetic), license, origin, obtained_at, для open ещё split, для synthetic — template_id.</p>
+        <textarea id="import-json" rows="5" placeholder='{"items":[{"text":"...","source":"open","split":"train","license":"CC0-1.0","origin":"учебный","obtained_at":"2026-12-15"}]}'></textarea>
+        <button type="button" class="ghost" id="import-btn">Импортировать</button>
+        <p class="status" id="import-status" role="status"></p>
+      </details>
+    </section>
+
+    <section id="report">
+      <h2>Качество и ограничения</h2>
+      <div id="metrics"></div>
+      <ul id="limitations"></ul>
+      <div class="row exports">
+        <a class="ghost" href="/api/export?kind=results&amp;format=csv">Результаты CSV</a>
+        <a class="ghost" href="/api/export?kind=results&amp;format=json">Результаты JSON</a>
+        <a class="ghost" href="/api/export?kind=synthetic&amp;format=json">Синтетика JSON</a>
+        <a class="ghost" href="/api/export?kind=open&amp;format=json">Открытый корпус JSON</a>
+        <a class="ghost" href="/api/report">Отчёт JSON</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>67 TEAM</span>
+    <span>Ключ GigaChat остаётся в переменной GIGACHAT_API_KEY на сервере.</span>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

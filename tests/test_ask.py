@@ -179,7 +179,7 @@ def test_omitted_model_uses_builtin_default(
     assert response.status_code == 200
     payload = fake_client.instances[0].posts[0][1]["json"]
     assert isinstance(payload, dict)
-    assert payload["model"] == "GigaChat"
+    assert payload["model"] == "GigaChat-4-37B-A4B"
 
 
 def test_omitted_model_uses_config_default(
